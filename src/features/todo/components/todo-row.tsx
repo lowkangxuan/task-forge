@@ -80,7 +80,7 @@ export function TodoRow({ todo, path }: TodoRowProps) {
                     key={todo.id}
                     to={path ?? `.`}
                     params={{ projectId: todo.projectId }}
-                    search={{ todo: todo.id }}
+                    search={(prev) => ({ ...prev, todo: todo.id })}
                     className="flex flex-col flex-1"
                 >
                     <span className="text-sm">{todo.name === "" ? "New Task" : todo.name}</span>

@@ -8,6 +8,8 @@ import { projectKeys, projectQueryOptions } from '@/features/project/api/project
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import type { ProjectWithTodo } from '@/db/schema';
 import { useCreateTodo } from '@/features/todo/api/todo-mutations';
+import { Separator } from '@/components/ui/separator';
+import { ProjectActionBar } from '@/features/project/components/project-action-bar';
 
 export const Route = createFileRoute('/_appLayout/_todoEditorLayout/projects/$projectId')({
     loader: async ({ context, params }) => {
@@ -18,7 +20,7 @@ export const Route = createFileRoute('/_appLayout/_todoEditorLayout/projects/$pr
         if (!project) {
             throw notFound();
         }
-        
+
         return project;
     },
     component: RouteComponent,
@@ -78,9 +80,13 @@ function ProjectViewComponent() {
                 />
             </div>
             <div className="flex flex-col gap-1">
-                <Button className="w-fit" onClick={() => handleTaskCreation({ projectId: project!.id })}>
-                    Add new task
-                </Button>
+                <div className="flex flex-row gap-2 items-center">
+                    <Button size="sm" onClick={() => handleTaskCreation({ projectId: project!.id })}>
+                        Add new task
+                    </Button>
+                    <Separator orientation="vertical" className="h-4! self-center!" />
+                    <ProjectActionBar projectId={projectId} />
+                </div>
                 <div className="flex flex-col gap-1 flex-1 min-h-0">
                     {project!.todos.map((todo) => {
                         return (

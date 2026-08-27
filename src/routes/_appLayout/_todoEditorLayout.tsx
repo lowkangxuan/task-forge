@@ -1,16 +1,17 @@
+import { ViewSearchSchema } from '@/features/project/view-search-schema';
 import { todoQueryOptions } from '@/features/todo/api/todo-queries';
 import { TodoDialog } from '@/features/todo/components/dialog-editor/todo-dialog'
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Outlet, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react';
 import * as z from "zod";
 
-const searchSchema = z.object({
+const SearchSchema = ViewSearchSchema.extend({
     todo: z.string().optional(),
 })
 
 export const Route = createFileRoute('/_appLayout/_todoEditorLayout')({
-    validateSearch: searchSchema,
+    validateSearch: SearchSchema,
     component: RouteComponent,
 })
 
