@@ -1,12 +1,12 @@
-import { CustomInput } from '@/components/ui/custom-input';
-import { Button } from '@/components/ui/button';
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { useEffect, useState } from 'react';
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import type { ProjectWithTodo } from '@/db/schema';
+import { CustomInput } from '@/components/ui/custom-input';
+import { Button } from '@/components/ui/button';
 import { useDebounceProjectName } from '@/server/debounce-fn';
 import { TodoRow } from '@/features/todo/components/todo-row';
 import { projectKeys, projectQueryOptions } from '@/features/project/api/project-queries';
-import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import type { ProjectWithTodo } from '@/db/schema';
 import { useCreateTodo } from '@/features/todo/api/todo-mutations';
 import { Separator } from '@/components/ui/separator';
 import { ProjectActionBar } from '@/features/project/components/project-action-bar';
@@ -27,12 +27,24 @@ export const Route = createFileRoute('/_appLayout/_todoEditorLayout/projects/$pr
 })
 
 function ProjectViewComponent() {
+    const search = Route.useSearch();
     const queryClient = useQueryClient();
     const createTodoMutation = useCreateTodo();
     const { projectId } = Route.useParams();
     const { data: project } = useSuspenseQuery(projectQueryOptions(projectId));
     const [title, setTitle] = useState(project!.name);
     const debounceProjectName = useDebounceProjectName();
+    const filteredTodos = project!.todos.filter((todo) => {
+        const matchesPriority =
+            !search.priorities?.length || search.priorities.includes(todo.priority);
+        const matchesLabel =
+            !search.labels?.length ||
+            search.labels.some((labelId) =>
+                todo.todoLabels.some(({ label }) => label.id === labelId),
+            );
+
+        return matchesPriority && matchesLabel;
+    });
 
     useEffect(() => {
         setTitle(project!.name);
@@ -63,7 +75,7 @@ function ProjectViewComponent() {
                     value={title}
                     onChange={(e) => {
                         setTitle(e.target.value);
-                        queryClient.setQueryData<ProjectWithTodo[]>(
+                        queryClient.setQueryData<Array<ProjectWithTodo>>(
                             projectKeys.list(),
                             (projects) =>
                                 projects?.map((project) =>
@@ -88,7 +100,7 @@ function ProjectViewComponent() {
                     <ProjectActionBar projectId={projectId} />
                 </div>
                 <div className="flex flex-col gap-1 flex-1 min-h-0">
-                    {project!.todos.map((todo) => {
+                    {filteredTodos.map((todo) => {
                         return (
                             <TodoRow key={todo.id} todo={todo} path={Route.fullPath} />
                         )
