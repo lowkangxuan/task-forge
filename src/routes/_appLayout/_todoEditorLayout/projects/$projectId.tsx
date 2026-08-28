@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { useEffect, useState } from 'react';
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import type { ProjectWithTodo } from '@/db/schema';
+import type { Priority, ProjectWithTodo } from '@/db/schema';
 import { CustomInput } from '@/components/ui/custom-input';
 import { Button } from '@/components/ui/button';
 import { useDebounceProjectName } from '@/server/debounce-fn';
@@ -10,6 +10,13 @@ import { projectKeys, projectQueryOptions } from '@/features/project/api/project
 import { useCreateTodo } from '@/features/todo/api/todo-mutations';
 import { Separator } from '@/components/ui/separator';
 import { ProjectActionBar } from '@/features/project/components/project-action-bar';
+
+const priorityOrder: Record<Priority, number> = {
+    high: 0,
+    medium: 1,
+    low: 2,
+    none: 3,
+};
 
 export const Route = createFileRoute('/_appLayout/_todoEditorLayout/projects/$projectId')({
     loader: async ({ context, params }) => {
@@ -34,17 +41,32 @@ function ProjectViewComponent() {
     const { data: project } = useSuspenseQuery(projectQueryOptions(projectId));
     const [title, setTitle] = useState(project!.name);
     const debounceProjectName = useDebounceProjectName();
-    const filteredTodos = project!.todos.filter((todo) => {
-        const matchesPriority =
-            !search.priorities?.length || search.priorities.includes(todo.priority);
-        const matchesLabel =
-            !search.labels?.length ||
-            search.labels.some((labelId) =>
-                todo.todoLabels.some(({ label }) => label.id === labelId),
-            );
+    const filteredTodos = project!.todos
+        .filter((todo) => {
+            const matchesPriority =
+                !search.priorities?.length || search.priorities.includes(todo.priority);
+            const matchesLabel =
+                !search.labels?.length ||
+                search.labels.some((labelId) =>
+                    todo.todoLabels.some(({ label }) => label.id === labelId),
+                );
 
-        return matchesPriority && matchesLabel;
-    });
+            return matchesPriority && matchesLabel;
+        })
+        .sort((firstTodo, secondTodo) => {
+            if (search.sortBy === "priority") {
+                return priorityOrder[firstTodo.priority] - priorityOrder[secondTodo.priority];
+            }
+
+            const firstDate = firstTodo[search.sortBy];
+            const secondDate = secondTodo[search.sortBy];
+
+            if (!firstDate && !secondDate) return 0;
+            if (!firstDate) return 1;
+            if (!secondDate) return -1;
+
+            return new Date(firstDate).getTime() - new Date(secondDate).getTime();
+        });
 
     useEffect(() => {
         setTitle(project!.name);
