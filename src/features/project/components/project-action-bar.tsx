@@ -1,12 +1,14 @@
 import { ArrowUpDown, EllipsisVertical, ListFilter } from "lucide-react";
 import { useNavigate, useRouteContext, useSearch } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { PROJECT_HEADER_ACTIONS  } from "../project-actions";
+import { PROJECT_HEADER_ACTIONS } from "../project-actions";
 import { useDeleteProject, useDuplicateProject } from "../api/project-mutations";
-import type {ProjectHeaderActions} from "../project-actions";
+import { SortBySchema } from "../view-search-schema";
+import type { z } from "zod";
+import type { ProjectHeaderActions } from "../project-actions";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { priorityEnum } from "@/db/schema";
 import { labelsQueryOptions } from "@/features/todo/api/todo-queries";
 
@@ -42,6 +44,7 @@ function FilterAction() {
                 </TooltipContent>
                 <DropdownMenuContent align="start">
                     <DropdownMenuGroup>
+                        <DropdownMenuLabel>Filter</DropdownMenuLabel>
                         <DropdownMenuSub>
                             <DropdownMenuSubTrigger>Priorities</DropdownMenuSubTrigger>
                             <DropdownMenuSubContent>
@@ -108,6 +111,32 @@ function FilterAction() {
 }
 
 function SortAction() {
+    const navigate = useNavigate();
+    const { sortBy } = useSearch({
+        from: "/_appLayout/_todoEditorLayout",
+    });
+    const sortOptions: Array<{
+        label: string;
+        value: z.infer<typeof SortBySchema>;
+    }> = [
+        {
+            label: "Created At",
+            value: "createdAt",
+        },
+        {
+            label: "Updated At",
+            value: "updatedAt",
+        },
+        {
+            label: "Due Date",
+            value: "dueDate",
+        },
+        {
+            label: "Priority",
+            value: "priority",
+        },
+    ];
+
     return (
         <Tooltip>
             <DropdownMenu>
@@ -123,11 +152,32 @@ function SortAction() {
                     }
                 />
                 <TooltipContent>
-                    <span>Sort</span>
+                    <span>Sort By</span>
                 </TooltipContent>
                 <DropdownMenuContent align="start">
                     <DropdownMenuGroup>
-                        <DropdownMenuItem>Test</DropdownMenuItem>
+                        <DropdownMenuLabel>Sort By</DropdownMenuLabel>
+                        <DropdownMenuRadioGroup
+                            value={sortBy}
+                            onValueChange={(value) => {
+                                navigate({
+                                    to: ".",
+                                    search: (prev) => ({
+                                        ...prev,
+                                        sortBy: SortBySchema.parse(value),
+                                    }),
+                                });
+                            }}
+                        >
+                            {sortOptions.map((option) => (
+                                <DropdownMenuRadioItem
+                                    key={option.value}
+                                    value={option.value}
+                                >
+                                    {option.label}
+                                </DropdownMenuRadioItem>
+                            ))}
+                        </DropdownMenuRadioGroup>
                     </DropdownMenuGroup>
                 </DropdownMenuContent>
             </DropdownMenu>
