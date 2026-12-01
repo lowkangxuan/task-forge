@@ -4,7 +4,7 @@ import * as z from "zod";
 import { insertLabelToTodo, findAllUserLabels, findManyTodos, findOneTodoById, findTodayTodos, findUpcomingTodos, insertTodo, removeTodo, updateTodoData, insertLabel, findOneLabel, deleteLabelFromTodo } from "./todos.server";
 import type { Priority } from "@/db/schema";
 
-const updateTodoinputValidator = z.object({
+const updateTodovalidator = z.object({
     todoId: z.string(),
     updates: z.object({
         name: z.string().optional(),
@@ -17,7 +17,7 @@ const updateTodoinputValidator = z.object({
 
 export const createNewTodo = createServerFn({ method: "POST" })
     .middleware([authMiddleware])
-    .inputValidator((data: {
+    .validator((data: {
         projectId: string,
         name: string,
         description?: string | null,
@@ -33,7 +33,7 @@ export const createNewTodo = createServerFn({ method: "POST" })
 
 export const updateTodo = createServerFn({ method: "POST" })
     .middleware([authMiddleware])
-    .inputValidator((updateTodoinputValidator))
+    .validator((updateTodovalidator))
     .handler(async ({ data }) => {
         const { todoId, updates } = data;
         await updateTodoData({
@@ -45,7 +45,7 @@ export const updateTodo = createServerFn({ method: "POST" })
 
 export const deleteTodo = createServerFn({ method: "POST" })
     .middleware([authMiddleware])
-    .inputValidator(z.object({
+    .validator(z.object({
         todoId: z.string(),
     }))
     .handler(async ({ data }) => {
@@ -56,7 +56,7 @@ export const deleteTodo = createServerFn({ method: "POST" })
 
 export const getTodoById = createServerFn({ method: "GET" })
     .middleware([authMiddleware])
-    .inputValidator(z.object({
+    .validator(z.object({
         todoId: z.string(),
     }))
     .handler(async ({ data }) => {
@@ -66,7 +66,7 @@ export const getTodoById = createServerFn({ method: "GET" })
 
 export const getTodos = createServerFn({ method: "GET" })
     .middleware([authMiddleware])
-    .inputValidator((data: {
+    .validator((data: {
         projectId: string,
     }) => data)
     .handler(async ({ data }) => {
@@ -87,7 +87,7 @@ export const getUpcomingTodos = createServerFn({ method: "GET" })
 
 export const getUserLabels = createServerFn({ method: "GET" })
     .middleware([authMiddleware])
-    .inputValidator(z.object({
+    .validator(z.object({
         userId: z.string(),
     }))
     .handler(async ({ data }) => {
@@ -96,7 +96,7 @@ export const getUserLabels = createServerFn({ method: "GET" })
 
 export const findLabelByName = createServerFn({ method: "GET" })
     .middleware([authMiddleware])
-    .inputValidator(z.object({
+    .validator(z.object({
         name: z.string(),
     }))
     .handler(async ({ context, data }) => {
@@ -107,7 +107,7 @@ export const findLabelByName = createServerFn({ method: "GET" })
 
 export const createNewLabel = createServerFn({ method: "POST" })
     .middleware([authMiddleware])
-    .inputValidator(z.object({
+    .validator(z.object({
         name: z.string(),
     }))
     .handler(async ({ context, data }) => {
@@ -118,7 +118,7 @@ export const createNewLabel = createServerFn({ method: "POST" })
 
 export const addLabelIntoTodo = createServerFn({ method: "POST" })
     .middleware([authMiddleware])
-    .inputValidator(z.object({
+    .validator(z.object({
         labelId: z.string(),
         todoId: z.string(),
     }))
@@ -129,7 +129,7 @@ export const addLabelIntoTodo = createServerFn({ method: "POST" })
 
 export const removeLabelFromTodo = createServerFn({ method: "POST" })
     .middleware([authMiddleware])
-    .inputValidator(z.object({
+    .validator(z.object({
         labelId: z.string(),
         todoId: z.string(),
     }))

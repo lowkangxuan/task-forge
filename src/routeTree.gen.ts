@@ -9,23 +9,23 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AppLayoutRouteImport } from './routes/_appLayout'
+import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AppLayoutIndexRouteImport } from './routes/_appLayout/index'
-import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
-import { Route as AuthSigninRouteImport } from './routes/_auth/signin'
 import { Route as AppLayoutTodoEditorLayoutRouteImport } from './routes/_appLayout/_todoEditorLayout'
-import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as AppLayoutTodoEditorLayoutUpcomingRouteImport } from './routes/_appLayout/_todoEditorLayout/upcoming'
+import { Route as AuthSigninRouteImport } from './routes/_auth/signin'
+import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as AppLayoutTodoEditorLayoutTodayRouteImport } from './routes/_appLayout/_todoEditorLayout/today'
+import { Route as AppLayoutTodoEditorLayoutUpcomingRouteImport } from './routes/_appLayout/_todoEditorLayout/upcoming'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AppLayoutTodoEditorLayoutProjectsProjectIdRouteImport } from './routes/_appLayout/_todoEditorLayout/projects/$projectId'
 
-const AuthRoute = AuthRouteImport.update({
-  id: '/_auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AppLayoutRoute = AppLayoutRouteImport.update({
   id: '/_appLayout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/_auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppLayoutIndexRoute = AppLayoutIndexRouteImport.update({
@@ -33,38 +33,38 @@ const AppLayoutIndexRoute = AppLayoutIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppLayoutRoute,
 } as any)
-const AuthSignupRoute = AuthSignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AuthSigninRoute = AuthSigninRouteImport.update({
-  id: '/signin',
-  path: '/signin',
-  getParentRoute: () => AuthRoute,
-} as any)
 const AppLayoutTodoEditorLayoutRoute =
   AppLayoutTodoEditorLayoutRouteImport.update({
     id: '/_todoEditorLayout',
     getParentRoute: () => AppLayoutRoute,
   } as any)
-const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
-  getParentRoute: () => rootRouteImport,
+const AuthSigninRoute = AuthSigninRouteImport.update({
+  id: '/signin',
+  path: '/signin',
+  getParentRoute: () => AuthRoute,
 } as any)
-const AppLayoutTodoEditorLayoutUpcomingRoute =
-  AppLayoutTodoEditorLayoutUpcomingRouteImport.update({
-    id: '/upcoming',
-    path: '/upcoming',
-    getParentRoute: () => AppLayoutTodoEditorLayoutRoute,
-  } as any)
+const AuthSignupRoute = AuthSignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AppLayoutTodoEditorLayoutTodayRoute =
   AppLayoutTodoEditorLayoutTodayRouteImport.update({
     id: '/today',
     path: '/today',
     getParentRoute: () => AppLayoutTodoEditorLayoutRoute,
   } as any)
+const AppLayoutTodoEditorLayoutUpcomingRoute =
+  AppLayoutTodoEditorLayoutUpcomingRouteImport.update({
+    id: '/upcoming',
+    path: '/upcoming',
+    getParentRoute: () => AppLayoutTodoEditorLayoutRoute,
+  } as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppLayoutTodoEditorLayoutProjectsProjectIdRoute =
   AppLayoutTodoEditorLayoutProjectsProjectIdRouteImport.update({
     id: '/projects/$projectId',
@@ -144,18 +144,18 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/_auth': {
-      id: '/_auth'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_appLayout': {
       id: '/_appLayout'
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppLayoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_auth': {
+      id: '/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_appLayout/': {
@@ -165,12 +165,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLayoutIndexRouteImport
       parentRoute: typeof AppLayoutRoute
     }
-    '/_auth/signup': {
-      id: '/_auth/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof AuthSignupRouteImport
-      parentRoute: typeof AuthRoute
+    '/_appLayout/_todoEditorLayout': {
+      id: '/_appLayout/_todoEditorLayout'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppLayoutTodoEditorLayoutRouteImport
+      parentRoute: typeof AppLayoutRoute
     }
     '/_auth/signin': {
       id: '/_auth/signin'
@@ -179,19 +179,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSigninRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/_appLayout/_todoEditorLayout': {
-      id: '/_appLayout/_todoEditorLayout'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AppLayoutTodoEditorLayoutRouteImport
-      parentRoute: typeof AppLayoutRoute
+    '/_auth/signup': {
+      id: '/_auth/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof AuthSignupRouteImport
+      parentRoute: typeof AuthRoute
     }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_appLayout/_todoEditorLayout/today': {
+      id: '/_appLayout/_todoEditorLayout/today'
+      path: '/today'
+      fullPath: '/today'
+      preLoaderRoute: typeof AppLayoutTodoEditorLayoutTodayRouteImport
+      parentRoute: typeof AppLayoutTodoEditorLayoutRoute
     }
     '/_appLayout/_todoEditorLayout/upcoming': {
       id: '/_appLayout/_todoEditorLayout/upcoming'
@@ -200,12 +200,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLayoutTodoEditorLayoutUpcomingRouteImport
       parentRoute: typeof AppLayoutTodoEditorLayoutRoute
     }
-    '/_appLayout/_todoEditorLayout/today': {
-      id: '/_appLayout/_todoEditorLayout/today'
-      path: '/today'
-      fullPath: '/today'
-      preLoaderRoute: typeof AppLayoutTodoEditorLayoutTodayRouteImport
-      parentRoute: typeof AppLayoutTodoEditorLayoutRoute
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_appLayout/_todoEditorLayout/projects/$projectId': {
       id: '/_appLayout/_todoEditorLayout/projects/$projectId'
